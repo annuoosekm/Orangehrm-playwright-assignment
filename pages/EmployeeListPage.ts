@@ -11,12 +11,22 @@ export class EmployeeListPage {
   readonly tableBody: Locator;
 
   constructor(private readonly page: Page) {
-    this.addButton = page.getByRole('button', { name: 'Add' });
-    this.searchButton = page.getByRole('button', { name: 'Search' });
-    this.resetButton = page.getByRole('button', { name: 'Reset' });
+    this.addButton = page.getByRole('button', {
+      name: 'Add'
+    });
+
+    this.searchButton = page.getByRole('button', {
+      name: 'Search'
+    });
+
+    this.resetButton = page.getByRole('button', {
+      name: 'Reset'
+    });
 
     this.employeeNameInput = page
-      .getByRole('textbox', { name: 'Type for hints...' })
+      .getByRole('textbox', {
+        name: 'Type for hints...'
+      })
       .nth(0);
 
     this.employeeIdInput = page.locator('form input').nth(1);
@@ -26,7 +36,9 @@ export class EmployeeListPage {
   }
 
   async goto(): Promise<void> {
-    await this.page.getByRole('link', { name: 'PIM' }).click();
+    await this.page.getByRole('link', {
+      name: 'PIM'
+    }).click();
 
     await expect(
       this.page.getByRole('heading', {
@@ -37,13 +49,13 @@ export class EmployeeListPage {
 
   async searchById(id: string): Promise<void> {
     if (!id.trim()) {
-      throw new Error(
-        'Employee ID is empty. Cannot search for the employee.'
-      );
+      throw new Error('Employee ID cannot be empty.');
     }
 
     await this.resetButton.click();
+
     await this.employeeIdInput.fill(id.trim());
+
     await this.searchButton.click();
 
     await expect(this.tableBody).toBeVisible();
@@ -59,23 +71,15 @@ export class EmployeeListPage {
       .filter({ hasText: fullName.trim() })
       .first();
 
-    await expect(suggestion).toBeVisible({ timeout: 10000 });
+    await expect(suggestion).toBeVisible({
+      timeout: 10000
+    });
+
     await suggestion.click();
 
     await this.searchButton.click();
+
     await expect(this.tableBody).toBeVisible();
-  }
-
-  rowForName(fullName: string): Locator {
-    const parts = fullName.trim().split(/\s+/);
-    const firstName = parts[0];
-    const lastName = parts[parts.length - 1];
-
-    return this.table
-      .locator('.oxd-table-card')
-      .filter({ hasText: firstName })
-      .filter({ hasText: lastName })
-      .first();
   }
 
   rowForId(id: string): Locator {
